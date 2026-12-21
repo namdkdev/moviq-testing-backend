@@ -72,7 +72,7 @@ app.Use(async (context, next) =>
             BadHttpRequestException bad => new ApiException(bad.StatusCode, bad.StatusCode == 413 ? "PAYLOAD_TOO_LARGE" : "INVALID_JSON", bad.StatusCode == 413 ? "The request is too large." : "The request body or parameters are invalid."),
             _ when pg?.SqlState == "23505" && pg.ConstraintName == "registrations_one_active_email" => new ApiException(409, "EMAIL_ALREADY_REGISTERED", "This email already has an active registration."),
             _ when pg?.SqlState is "55P03" or "57014" or "40P01" or "40001" => new ApiException(503, "DB_BUSY", "The event is busy. Please try again in a moment."),
-            Npgsql.NpgsqlException or TimeoutException => new ApiException(503, "TEMPORARILY_UNAVAILABLE", "The service is temporarily unavailable. Please try again."),
+            _ when PgErrors.FindNpgsql(ex)?.IsTransient == true || ex is TimeoutException => new ApiException(503, "TEMPORARILY_UNAVAILABLE", "The service is temporarily unavailable. Please try again."),
             _ => new ApiException(500, "INTERNAL_ERROR", "Something went wrong. Please try again.")
         };
         if (error.Status >= 500) app.Logger.LogError("Request failed. TraceId={TraceId} ErrorType={ErrorType} SqlState={SqlState}", context.TraceIdentifier, ex.GetType().Name, pg?.SqlState);

@@ -31,8 +31,15 @@ public sealed class RegistrationService(SeatsDbContext db)
             }
             EnsureOpen(e, now);
             var confirmed = await db.Registrations.CountAsync(r => r.EventId == eventId && r.Status == Statuses.Confirmed, ct);
-            var row = new Registration { EventId = eventId, Name = name, EmailNormalized = email, OwnerSessionHash = ownerHash, CreatedAt = now,
-                Status = confirmed < e.Capacity ? Statuses.Confirmed : Statuses.Waitlisted };
+            var row = new Registration
+            {
+                EventId = eventId,
+                Name = name,
+                EmailNormalized = email,
+                OwnerSessionHash = ownerHash,
+                CreatedAt = now,
+                Status = confirmed < e.Capacity ? Statuses.Confirmed : Statuses.Waitlisted
+            };
             db.Registrations.Add(row);
             await db.SaveChangesAsync(ct); // Identity is allocated only after the event lock.
             return (await ToDtoAsync(row, ct), true);

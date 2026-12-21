@@ -189,4 +189,15 @@ public sealed class RegistrationTests(PostgresFixture fixture)
         var second = await Json(await client.GetAsync($"/api/events?limit=1&cursor={Uri.EscapeDataString(next)}"));
         Assert.NotEqual(first.GetProperty("events")[0].GetProperty("id").GetString(), second.GetProperty("events")[0].GetProperty("id").GetString());
     }
+
+    [Fact]
+    public async Task Wrapped_database_connection_failures_return_503_without_internal_details()
+    {
+        await using var unavailable = new ApiFactory("Host=127.0.0.1;Port=1;Database=unavailable;Username=unused;Password=unused;Timeout=1");
+        using var client = unavailable.Browser();
+        var error = await Json(await client.GetAsync("/api/events"), HttpStatusCode.ServiceUnavailable);
+        Assert.Equal("TEMPORARILY_UNAVAILABLE", error.GetProperty("error").GetProperty("code").GetString());
+        Assert.DoesNotContain("Password", error.GetRawText(), StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("Npgsql", error.GetRawText());
+    }
 }

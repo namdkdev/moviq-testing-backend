@@ -28,9 +28,15 @@ public static class SeedData
             await db.Events.FromSqlInterpolated($"SELECT * FROM events WHERE id = {id} FOR UPDATE").ToListAsync(ct);
             for (var j = 0; j < counts[i]; j++)
             {
-                db.Registrations.Add(new Registration { EventId = id, Name = names[j % names.Length], EmailNormalized = $"guest{j + 1}@example.com",
+                db.Registrations.Add(new Registration
+                {
+                    EventId = id,
+                    Name = names[j % names.Length],
+                    EmailNormalized = $"guest{j + 1}@example.com",
                     OwnerSessionHash = Convert.ToHexStringLower(SHA256.HashData(RandomNumberGenerator.GetBytes(32))),
-                    Status = j < events[i].Capacity ? Statuses.Confirmed : Statuses.Waitlisted, CreatedAt = now });
+                    Status = j < events[i].Capacity ? Statuses.Confirmed : Statuses.Waitlisted,
+                    CreatedAt = now
+                });
                 await db.SaveChangesAsync(ct);
             }
         }

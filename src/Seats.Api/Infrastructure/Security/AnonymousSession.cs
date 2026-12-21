@@ -17,9 +17,12 @@ public static class AnonymousSession
             var origin = context.RequestServices.GetRequiredService<IConfiguration>()["AppOrigin"]!;
             context.Response.Cookies.Append(CookieName, token, new CookieOptions
             {
-                HttpOnly = true, SameSite = SameSiteMode.Strict, Path = "/",
+                HttpOnly = true,
+                SameSite = SameSiteMode.Strict,
+                Path = "/",
                 Secure = origin.StartsWith("https://", StringComparison.OrdinalIgnoreCase),
-                MaxAge = TimeSpan.FromDays(30), IsEssential = true
+                MaxAge = TimeSpan.FromDays(30),
+                IsEssential = true
             });
         }
         var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(token)));

@@ -13,5 +13,6 @@ public sealed class ApiException(int status, string code, string message, Dictio
 
 public static class PgErrors
 {
+    public static NpgsqlException? FindNpgsql(Exception exception) => exception as NpgsqlException ?? (exception.InnerException is { } inner ? FindNpgsql(inner) : null);
     public static PostgresException? Find(Exception exception) => exception as PostgresException ?? (exception.InnerException is { } inner ? Find(inner) : null);
 }
