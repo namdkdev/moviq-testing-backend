@@ -1,6 +1,6 @@
 # Verification record
 
-This record describes local checks actually executed for Seats. GitHub-hosted CI has not been run and production throughput has not been established. Workflow YAML was parsed and its structure checked locally; its build/test commands were also exercised locally. An optional container-based actionlint check was not run because automatic approval rejected exposing whole repositories to a third-party container. No source was sent to that container.
+This record describes the local checks executed during implementation. The current hosted results are available in the [backend integration/full-stack workflow](https://github.com/namdkdev/moviq-testing-backend/actions/workflows/ci.yml) and [frontend workflow](https://github.com/namdkdev/moviq-testing-frontend/actions/workflows/ci.yml). Workflow YAML was parsed locally and its commands were exercised locally before publication. Hosted success is reported only from the actual run results. Production throughput has not been established.
 
 ## Functional checks
 

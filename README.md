@@ -4,6 +4,22 @@ A small event signup app built for the MOVIQ assessment. Organizers create limit
 
 Backend: **ASP.NET Core / .NET 10, EF Core 10, Npgsql, PostgreSQL 18**. Frontend: **Next.js / TypeScript**, in [moviq-testing-frontend](https://github.com/namdkdev/moviq-testing-frontend).
 
+[![Backend and full-stack checks](https://github.com/namdkdev/moviq-testing-backend/actions/workflows/ci.yml/badge.svg)](https://github.com/namdkdev/moviq-testing-backend/actions/workflows/ci.yml)
+
+## Assessment submission
+
+| Required item | Location |
+| --- | --- |
+| Working app, one command, seed data | Quick start below; Docker Compose includes API, UI, PostgreSQL, migrations and seed |
+| Source and readable history | This repository and the linked frontend repository |
+| Setup, assumptions, decisions, trade-offs and next steps | This README and [architecture](docs/ARCHITECTURE.md) |
+| Actual time spent | Approximately 61 minutes for the initial implementation/local verification; earlier planning was not timed. See [time record](docs/VERIFICATION.md#time-record) |
+| 2–3 concrete AI corrections and independent checks | [AI usage section](#ai-usage) below, with a detailed log linked there |
+| Part 1 and professional links | [Original written answers and GitHub profile](docs/PART-1.md) |
+
+Start with [the submission guide](docs/SUBMISSION.md) for a two-browser walkthrough and a requirement-by-requirement checklist. [UI screenshots](https://github.com/namdkdev/moviq-testing-frontend/tree/main/docs/screenshots) use fictitious demo data.
+
+
 ## Run with one command
 
 Requires Docker with Compose and both source directories next to each other:
@@ -14,7 +30,15 @@ Coding/
   moviq-testing-frontend/
 ```
 
-Use the supplied source archive, or obtain the implementation revisions of both repositories. From this backend directory:
+Clone both repositories next to each other, or extract the supplied source archive:
+
+```sh
+git clone https://github.com/namdkdev/moviq-testing-backend.git
+git clone https://github.com/namdkdev/moviq-testing-frontend.git
+cd moviq-testing-backend
+```
+
+Then start the complete application with one command:
 
 ```sh
 docker compose up --build
@@ -89,7 +113,19 @@ Tests require Docker; Testcontainers provisions a separate PostgreSQL 18.3 datab
 
 The concurrency tests use separate HTTP requests/DbContexts against a real database; EF InMemory is not used. The rollback test injects a PostgreSQL trigger failure. A held event lock tests that another event can still complete. Two application hosts in the integration suite share a database; the load results below use one API container.
 
-The frontend has Playwright tests for responsive layouts, timezone hydration, creation/signup/waitlist/promotion with two isolated browser contexts, forged cancellation and response privacy. See its README for commands. CI definitions are included in both repos; hosted CI runs require publishing the source revisions.
+The frontend has Playwright tests for responsive layouts, timezone hydration, creation/signup/waitlist/promotion with two isolated browser contexts, forged cancellation and response privacy. See its README for commands. The backend workflow runs the PostgreSQL integration suite and a full-stack Chromium E2E job that checks out the frontend. The frontend workflow checks its own lint, types and production build. See [backend CI](https://github.com/namdkdev/moviq-testing-backend/actions/workflows/ci.yml) and [frontend CI](https://github.com/namdkdev/moviq-testing-frontend/actions/workflows/ci.yml) for live hosted results.
+
+## AI usage
+
+AI assisted implementation, tests, UI and documentation. Three concrete corrections were made during this project:
+
+1. **Dependency versions:** the first generated project relied on a private EF Design reference and Npgsql's transitive runtime dependencies. The test build resolved EF 10.0.15 while the app compiled against 10.0.16. Explicit matching EF Core/Relational references and lockfiles corrected the assembly conflict; the Release build and PostgreSQL tests then passed.
+2. **Promotion feedback:** the first UI refresh updated the attendee's status but retained the earlier waitlist success notice. A rendered screenshot exposed contradictory feedback. The notice is now cleared on refresh/focus and the booking card uses the current registration state; browser tests cover the two-context promotion flow.
+3. **Transient database errors:** the first handler inspected only the outer exception, so an EF-wrapped PostgreSQL shutdown error became HTTP 500. Restart testing exposed this. Nested transient Npgsql errors now become retryable 503 responses; a database-unavailable integration test verifies this. Only safe frontend GET requests retry automatically, never writes or uncertain commits.
+
+I did not rely on generated code alone for transaction correctness: validation used PostgreSQL locks/indexes, simultaneous HTTP requests, an injected promotion failure to prove rollback, two isolated browser sessions for ownership/privacy, timezone rendering and actual container startup. Load numbers were measured rather than estimated by AI. See the [detailed AI log](docs/AI-USAGE.md).
+
+One small extra is the upcoming-events overview with keyset pagination: it makes seeded/new events discoverable without copying detail URLs. Booking correctness remained the priority.
 
 ## Load checks
 

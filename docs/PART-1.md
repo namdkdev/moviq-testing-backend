@@ -18,3 +18,12 @@
 ## 4. Làm thế nào để đảm bảo chất lượng code khi sử dụng AI để lập trình nhanh?
 
 - Trước khi để AI tạo code thì tôi xác định lại các yêu cầu, ranh giới kiến trúc và tiêu chí chấp nhận, sau đó tôi sử dụng AI để tăng tốc cho các task nhỏ và cần sự tập trung. Những chức năng được sinh code tôi luôn đảm bảo các tiêu chí bảo mật, chính xác với nghiệp vụ logic kinh doanh, khả năng bảo trì và tính mở rộng. Khi không chắc chắn thì tôi sẽ làm rõ và tìm hiểu tài liệu chính thống để xác định đúng mới cho phép sinh code.
+
+
+## Professional links
+
+- GitHub: [namdkdev](https://github.com/namdkdev).
+- This assessment, backend: [moviq-testing-backend](https://github.com/namdkdev/moviq-testing-backend).
+- This assessment, frontend: [moviq-testing-frontend](https://github.com/namdkdev/moviq-testing-frontend).
+
+The four answers above retain the candidate's supplied wording. The salon ERP project and the candidate's end-to-end role are described in answer 3.

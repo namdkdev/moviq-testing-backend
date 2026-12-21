@@ -399,7 +399,7 @@ Ngân sách 3 giờ cần tính cả thời gian liên quan đã dùng để đ�
 - [ ] Bổ sung portfolio/dự án đã vận hành và vai trò nếu ứng viên muốn đưa thêm.
 - [x] Báo cáo đo tải có môi trường/workload/kết quả/giới hạn; chưa kịp đo thì nói rõ.
 
-Source đã có trong `Coding/moviq-testing-backend` và `Coding/moviq-testing-frontend`. Bộ tài liệu ở `Coding/moviq-seats` được đồng bộ để tham chiếu. Commit được tạo cục bộ; chưa publish source lên GitHub trong phiên này.
+Source đã có trong `Coding/moviq-testing-backend` và `Coding/moviq-testing-frontend`. Bộ tài liệu ở `Coding/moviq-seats` được đồng bộ để tham chiếu. Source được bàn giao qua hai repository GitHub đã liên kết; hướng dẫn nộp bài ở SUBMISSION.md.
 
 ## 14. Ghi nhận khi triển khai
 

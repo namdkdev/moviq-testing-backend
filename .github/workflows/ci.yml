@@ -4,6 +4,7 @@ permissions:
   contents: read
 jobs:
   integration:
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -18,3 +19,47 @@ jobs:
         with:
           name: integration-results
           path: '**/TestResults/*.trx'
+
+  full-stack:
+    needs: integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: moviq-testing-backend
+      - uses: actions/checkout@v7
+        with:
+          repository: namdkdev/moviq-testing-frontend
+          ref: main
+          path: moviq-testing-frontend
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: moviq-testing-frontend/package-lock.json
+      - run: npm ci
+        working-directory: moviq-testing-frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: moviq-testing-frontend
+      - name: Start complete app with fresh PostgreSQL and seed
+        run: docker compose up -d --build --wait --wait-timeout 300
+        working-directory: moviq-testing-backend
+      - name: Exercise registration, waitlist and promotion in Chromium
+        run: npm run test:e2e
+        working-directory: moviq-testing-frontend
+      - name: Print application logs on failure
+        if: failure()
+        run: docker compose logs --no-color --tail=150
+        working-directory: moviq-testing-backend
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: browser-results
+          path: |
+            moviq-testing-frontend/playwright-report/
+            moviq-testing-frontend/test-results/
+      - name: Stop CI containers
+        if: always()
+        run: docker compose down
+        working-directory: moviq-testing-backend
